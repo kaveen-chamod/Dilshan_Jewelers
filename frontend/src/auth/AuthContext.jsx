@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { AuthContext } from './authState.js'
+import { getSessionState } from './sessionState.js'
 import { api } from '../services/api.js'
 
-const getConnectionError = () =>
-  'Unable to verify your session. Check your connection and try again.'
+const requestCurrentUser = async () => {
+  const { data } = await api.get('/auth/me')
+  return data.user
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -13,16 +16,11 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     let active = true
 
-    api
-      .get('/auth/me')
-      .then(({ data }) => {
+    getSessionState(requestCurrentUser)
+      .then(({ user: sessionUser, authError: sessionError }) => {
         if (active) {
-          setUser(data.user)
-        }
-      })
-      .catch((error) => {
-        if (active && error.response?.status !== 401) {
-          setAuthError(getConnectionError())
+          setUser(sessionUser)
+          setAuthError(sessionError)
         }
       })
       .finally(() => {
@@ -54,13 +52,10 @@ export function AuthProvider({ children }) {
     setAuthError('')
 
     try {
-      const { data } = await api.get('/auth/me')
-      setUser(data.user)
-    } catch (error) {
-      setUser(null)
-      if (error.response?.status !== 401) {
-        setAuthError(getConnectionError())
-      }
+      const { user: sessionUser, authError: sessionError } =
+        await getSessionState(requestCurrentUser)
+      setUser(sessionUser)
+      setAuthError(sessionError)
     } finally {
       setIsLoading(false)
     }

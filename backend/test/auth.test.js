@@ -154,6 +154,47 @@ test("configured cross-site frontend can establish and use a secure session", as
   }
 });
 
+test("CORS allows configured production and preview origins only", async () => {
+  const productionOrigin = "https://dilshan-jewelers-6fnp-one.vercel.app";
+  const previewOrigin =
+    "https://dilshan-jewelers-6fnp-p7y7cvsh2-team-1-b89d.vercel.app";
+  const environment = process.env.CLIENT_URL;
+  process.env.CLIENT_URL = `${productionOrigin},${previewOrigin}/`;
+
+  try {
+    for (const origin of [productionOrigin, previewOrigin]) {
+      const response = await request(app)
+        .options("/api/auth/login")
+        .set("Origin", origin)
+        .set("Access-Control-Request-Method", "POST")
+        .set("Access-Control-Request-Headers", "content-type");
+
+      assert.equal(response.headers["access-control-allow-origin"], origin);
+      assert.equal(
+        response.headers["access-control-allow-credentials"],
+        "true",
+      );
+    }
+
+    const unlistedOrigin = await request(app)
+      .options("/api/auth/login")
+      .set("Origin", "https://unlisted.example")
+      .set("Access-Control-Request-Method", "POST")
+      .set("Access-Control-Request-Headers", "content-type");
+
+    assert.equal(
+      unlistedOrigin.headers["access-control-allow-origin"],
+      undefined,
+    );
+  } finally {
+    if (environment === undefined) {
+      delete process.env.CLIENT_URL;
+    } else {
+      process.env.CLIENT_URL = environment;
+    }
+  }
+});
+
 test("login uses seed email normalization and the User model password verifier", async () => {
   const seededEmail = "first.last+tag@gmail.com";
   const password = randomBytes(24).toString("base64url");
