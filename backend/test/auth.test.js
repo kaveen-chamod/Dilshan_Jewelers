@@ -247,6 +247,62 @@ test("invalid credentials and unauthenticated access use consistent errors", asy
   assert.equal(registrationResponse.status, 404);
 });
 
+test("inactive accounts cannot log in and receive the generic credential error", async () => {
+  user.isActive = false;
+
+  const response = await request(app)
+    .post("/api/auth/login")
+    .send({
+      email: user.email,
+      password: randomBytes(24).toString("base64url"),
+    });
+
+  assert.equal(response.status, 401);
+  assert.equal(response.body.message, "Invalid email or password.");
+  assert.equal(passwordService.verifyDummyPassword.calledOnce, true);
+  assert.equal(user.verifyPassword.called, false);
+});
+
+test("opt-in login diagnostics report cause without logging credentials", async () => {
+  const originalSettings = {
+    diagnostics: process.env.AUTH_LOGIN_DIAGNOSTICS,
+    adminEmail: process.env.ADMIN_EMAIL,
+  };
+  const submittedEmail = `missing-${randomBytes(8).toString("hex")}@example.invalid`;
+  const submittedPassword = randomBytes(24).toString("base64url");
+  process.env.AUTH_LOGIN_DIAGNOSTICS = "true";
+  process.env.ADMIN_EMAIL = user.email;
+  sinon.stub(User, "countDocuments").resolves(1);
+  const warning = sinon.stub(console, "warn");
+
+  try {
+    const response = await request(app)
+      .post("/api/auth/login")
+      .send({ email: submittedEmail, password: submittedPassword });
+
+    assert.equal(response.status, 401);
+    const diagnostic = warning.firstCall.args[0];
+    const parsedDiagnostic = JSON.parse(diagnostic);
+    assert.equal(parsedDiagnostic.event, "auth.login_failed");
+    assert.equal(parsedDiagnostic.reason, "account_not_found");
+    assert.equal(parsedDiagnostic.adminCount, 1);
+    assert.equal(parsedDiagnostic.configuredAdminEmailMatchesRequest, false);
+    assert.equal(diagnostic.includes(submittedEmail), false);
+    assert.equal(diagnostic.includes(submittedPassword), false);
+  } finally {
+    if (originalSettings.diagnostics === undefined) {
+      delete process.env.AUTH_LOGIN_DIAGNOSTICS;
+    } else {
+      process.env.AUTH_LOGIN_DIAGNOSTICS = originalSettings.diagnostics;
+    }
+    if (originalSettings.adminEmail === undefined) {
+      delete process.env.ADMIN_EMAIL;
+    } else {
+      process.env.ADMIN_EMAIL = originalSettings.adminEmail;
+    }
+  }
+});
+
 test("request validation rejects malformed email and oversized bcrypt input", async () => {
   const invalidEmail = await request(app)
     .post("/api/auth/login")

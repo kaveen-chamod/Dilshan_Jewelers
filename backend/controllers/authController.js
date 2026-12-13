@@ -5,6 +5,7 @@ const { COOKIE_NAME, SESSION_TTL_MS, getCookieOptions, getJwtSecret } =
   require("../config/auth");
 const passwordService = require("../services/passwordService");
 const emailService = require("../services/emailService");
+const normalizeEmail = require("../services/normalizeEmail");
 const { createResetToken, hashResetToken } =
   require("../services/resetTokenService");
 
@@ -18,6 +19,41 @@ const publicUser = (user) => ({
   email: user.email,
   role: user.role,
 });
+
+const logLoginFailure = async ({ reason, email, user }) => {
+  if (process.env.AUTH_LOGIN_DIAGNOSTICS !== "true") {
+    return;
+  }
+
+  let adminCount = null;
+  if (reason === "account_not_found") {
+    try {
+      adminCount = await User.countDocuments({ role: "admin" });
+    } catch (error) {
+      console.error(
+        JSON.stringify({
+          event: "auth.login_diagnostic_error",
+          errorName: error.name,
+        }),
+      );
+    }
+  }
+
+  const configuredAdminEmail = process.env.ADMIN_EMAIL;
+  console.warn(
+    JSON.stringify({
+      event: "auth.login_failed",
+      reason,
+      databaseName: User.db.name || null,
+      adminCount,
+      configuredAdminEmailMatchesRequest: configuredAdminEmail
+        ? normalizeEmail(configuredAdminEmail) === email
+        : null,
+      accountRole: user?.role || null,
+      accountActive: user?.isActive ?? null,
+    }),
+  );
+};
 
 const setSessionCookie = (res, user) => {
   const token = jwt.sign(
@@ -40,11 +76,21 @@ const login = async (req, res) => {
   );
 
   if (!user || !user.isActive) {
+    await logLoginFailure({
+      reason: user ? "account_inactive" : "account_not_found",
+      email: req.body.email,
+      user,
+    });
     await passwordService.verifyDummyPassword(req.body.password);
     throw new ApiError(401, "Invalid email or password.");
   }
 
   if (!(await user.verifyPassword(req.body.password))) {
+    await logLoginFailure({
+      reason: "password_mismatch",
+      email: req.body.email,
+      user,
+    });
     throw new ApiError(401, "Invalid email or password.");
   }
 
