@@ -1,0 +1,679 @@
+.settings-page {
+  display: grid;
+  min-width: 0;
+  gap: 20px;
+}
+
+.settings-page__heading h1 {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(27px, 3vw, 35px);
+  font-weight: 500;
+  letter-spacing: -0.5px;
+}
+
+.settings-page__heading p:last-child {
+  margin: 8px 0 0;
+  color: var(--color-muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.settings-panel {
+  width: 100%;
+  max-width: 760px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--shadow-card);
+}
+
+.settings-panel__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 21px 23px 18px;
+  border-bottom: 1px solid #f0eeeb;
+}
+
+.settings-panel__header .eyebrow {
+  margin-bottom: 6px;
+}
+
+.settings-panel__header h2 {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.settings-panel__header p:last-child {
+  max-width: 490px;
+  margin: 7px 0 0;
+  color: var(--color-muted);
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.settings-current-rate {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: end;
+  color: #80663e;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 27px;
+  line-height: 1.1;
+}
+
+.settings-current-rate small {
+  margin-top: 5px;
+  color: #89827b;
+  font-family: 'DM Sans', 'Segoe UI', sans-serif;
+  font-size: 9px;
+}
+
+.settings-form {
+  display: grid;
+  gap: 18px;
+  padding: 20px 23px 22px;
+}
+
+.settings-field {
+  display: grid;
+  max-width: 380px;
+  gap: 7px;
+}
+
+.settings-field > span {
+  color: #4e4843;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.settings-field > span b {
+  color: #9a6c38;
+}
+
+.settings-field__input {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  border: 1px solid #dedad5;
+  border-radius: 7px;
+  background: #fff;
+}
+
+.settings-field__input:focus-within {
+  border-color: #9c7e9a;
+  box-shadow: 0 0 0 3px rgb(124 91 120 / 10%);
+}
+
+.settings-field__input:has([aria-invalid='true']) {
+  border-color: #c4655e;
+}
+
+.settings-field__input input {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 10px;
+  border: 0;
+  outline: 0;
+  color: var(--color-ink);
+  background: transparent;
+  font: inherit;
+  font-size: 11px;
+}
+
+.settings-field__input > span {
+  flex: 0 0 auto;
+  padding: 0 11px;
+  color: #89827b;
+  font-size: 9px;
+}
+
+.settings-field > small {
+  color: #89827b;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.settings-note {
+  display: grid;
+  gap: 5px;
+  padding: 12px 13px;
+  border: 1px solid #eee5d4;
+  border-radius: 8px;
+  background: #fcfaf6;
+}
+
+.settings-note strong {
+  color: #514536;
+  font-size: 10px;
+}
+
+.settings-note span {
+  color: #81796f;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.settings-form__footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 14px;
+  border-top: 1px solid #f0eeeb;
+}
+
+.settings-form__footer .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 13px;
+}
+
+.settings-form__footer .button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.settings-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 15px 20px 0;
+  padding: 11px 13px;
+  border: 1px solid;
+  border-radius: 8px;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.settings-alert svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.settings-alert--success {
+  border-color: #cfe5d6;
+  color: #286347;
+  background: #f0f8f2;
+}
+
+.settings-alert--error {
+  border-color: #efd0cd;
+  color: #923d38;
+  background: #fff4f2;
+}
+
+.settings-state {
+  display: grid;
+  min-height: 230px;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 25px;
+  color: #89827b;
+  text-align: center;
+  font-size: 10px;
+}
+
+.settings-state > strong {
+  color: #514a45;
+  font-size: 11px;
+}
+
+.settings-state--error {
+  color: #a04b45;
+}
+
+.settings-state > .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 4px;
+  padding: 0 13px;
+}
+
+.settings-spin {
+  animation: settings-spin 1s linear infinite;
+}
+
+@keyframes settings-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 520px) {
+  .settings-page {
+    gap: 15px;
+  }
+
+  .settings-page__heading h1 {
+    font-size: 28px;
+  }
+
+  .settings-panel__header {
+    padding: 17px 15px 15px;
+  }
+
+  .settings-current-rate {
+    font-size: 23px;
+  }
+
+  .settings-form {
+    padding: 17px 15px 18px;
+  }
+
+  .settings-alert {
+    margin-right: 14px;
+    margin-left: 14px;
+  }
+}
+
+.shop-calendar-panel {
+  max-width: 960px;
+}
+
+.shop-calendar-form {
+  display: grid;
+  gap: 18px;
+  padding: 20px 23px 22px;
+}
+
+.shop-weekdays {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.shop-weekdays legend {
+  margin-bottom: 11px;
+  color: #4e4843;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.shop-weekdays__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.shop-weekday {
+  display: flex;
+  min-height: 39px;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1px solid #e9e6e1;
+  border-radius: 7px;
+  color: #514a45;
+  background: #fff;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.shop-weekday:has(input:checked) {
+  border-color: #d7c6d6;
+  color: var(--color-plum);
+  background: #faf7fa;
+}
+
+.shop-weekday input {
+  flex: 0 0 auto;
+  accent-color: var(--color-plum);
+}
+
+.shop-calendar-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 11px 12px;
+  border: 1px solid #eee5d4;
+  border-radius: 8px;
+  color: #80663e;
+  background: #fbf8f2;
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+.shop-calendar-warning svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.shop-timezone-field {
+  max-width: 380px;
+}
+
+.shop-timezone-field .settings-field__input input {
+  font-size: 10px;
+}
+
+.shop-timezone-field .settings-field__input > svg {
+  flex: 0 0 auto;
+  margin: 0 11px;
+  color: #89827b;
+}
+
+.shop-holidays {
+  padding: 19px 23px 22px;
+  border-top: 1px solid #f0eeeb;
+}
+
+.shop-holidays__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.shop-holidays__header .eyebrow {
+  margin-bottom: 5px;
+}
+
+.shop-holidays__header h3 {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.shop-holidays__header p:last-child {
+  max-width: 560px;
+  margin: 6px 0 0;
+  color: var(--color-muted);
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+.shop-holidays__header .button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px;
+}
+
+.shop-holidays__header .button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.shop-holiday-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 17px;
+  padding: 15px;
+  border: 1px solid #e9e6e1;
+  border-radius: 9px;
+  background: #fdfcfb;
+}
+
+.shop-holiday-form__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.shop-holiday-form__heading h4 {
+  margin: 0;
+  color: #514a45;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.shop-holiday-form__heading button,
+.shop-holiday__actions button {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  color: #716b65;
+  background: #fff;
+  cursor: pointer;
+}
+
+.shop-holiday-form__heading button:disabled,
+.shop-holiday__actions button:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+.shop-holiday-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.shop-holiday-form .settings-field {
+  max-width: none;
+}
+
+.shop-holiday-form .settings-field input,
+.shop-holiday-form .settings-field textarea {
+  width: 100%;
+  min-height: 39px;
+  padding: 9px 10px;
+  border: 1px solid #dedad5;
+  border-radius: 7px;
+  outline: none;
+  color: var(--color-ink);
+  background: #fff;
+  font: inherit;
+  font-size: 10px;
+}
+
+.shop-holiday-form .settings-field textarea {
+  min-height: 74px;
+  resize: vertical;
+}
+
+.shop-holiday-form .settings-field input:focus,
+.shop-holiday-form .settings-field textarea:focus {
+  border-color: #9c7e9a;
+  box-shadow: 0 0 0 3px rgb(124 91 120 / 10%);
+}
+
+.shop-holiday-form__description {
+  grid-column: 1 / -1;
+}
+
+.shop-holiday-form__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #f0eeeb;
+}
+
+.shop-holiday-form__footer .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px;
+}
+
+.shop-holiday-form__footer .button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.shop-holidays__groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 19px;
+}
+
+.shop-holidays__groups section {
+  min-width: 0;
+}
+
+.shop-holidays__groups h4 {
+  margin: 0 0 9px;
+  color: #514a45;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.shop-holiday {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 0;
+  border-top: 1px solid #f0eeeb;
+}
+
+.shop-holiday__date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #80663e;
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.shop-holiday__details {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.shop-holiday__details strong {
+  overflow-wrap: anywhere;
+  color: #403640;
+  font-size: 10px;
+}
+
+.shop-holiday__details span {
+  overflow-wrap: anywhere;
+  color: #89827b;
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.shop-holiday__actions {
+  display: flex;
+  gap: 5px;
+}
+
+.shop-holiday__actions button {
+  width: 28px;
+  height: 28px;
+}
+
+.shop-holiday__actions button:hover:not(:disabled) {
+  color: var(--color-plum);
+  background: #faf7fa;
+}
+
+.shop-holiday__actions .shop-holiday__delete:hover:not(:disabled) {
+  border-color: #efd0cd;
+  color: #923d38;
+  background: #fff4f2;
+}
+
+.shop-holidays__empty {
+  display: grid;
+  min-height: 150px;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  margin-top: 15px;
+  padding: 20px;
+  border: 1px dashed #e2ddd6;
+  border-radius: 8px;
+  color: #89827b;
+  text-align: center;
+}
+
+.shop-holidays__empty svg {
+  color: #957647;
+}
+
+.shop-holidays__empty strong {
+  color: #514a45;
+  font-size: 10px;
+}
+
+.shop-holidays__empty span,
+.shop-holidays__empty-group {
+  margin: 0;
+  color: #89827b;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+.shop-holidays__empty-group {
+  padding: 10px 0;
+  border-top: 1px solid #f0eeeb;
+}
+
+@media (max-width: 720px) {
+  .shop-weekdays__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .shop-holidays__groups {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .shop-calendar-form,
+  .shop-holidays {
+    padding-right: 15px;
+    padding-left: 15px;
+  }
+
+  .shop-holidays__header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .shop-holidays__header .button {
+    align-self: flex-start;
+  }
+
+  .shop-holiday-form {
+    padding: 12px;
+  }
+
+  .shop-holiday-form__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .shop-holiday-form__description {
+    grid-column: auto;
+  }
+
+  .shop-holiday {
+    grid-template-columns: 1fr auto;
+    gap: 6px 10px;
+  }
+
+  .shop-holiday__date {
+    grid-column: 1;
+  }
+
+  .shop-holiday__details {
+    grid-column: 1;
+  }
+
+  .shop-holiday__actions {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
