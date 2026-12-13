@@ -14,12 +14,14 @@ const reportRoutes = require("./routes/reportRoutes");
 const settingsRoutes = require("./routes/settingsRoutes");
 const { errorHandler, notFoundHandler } = require("./middleware/errorMiddleware");
 const cookieParser = require("cookie-parser");
+const { isAllowedClientOrigin } = require("./config/clientOrigins");
 
 const app = express();
 
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: (origin, callback) =>
+      callback(null, !origin || isAllowedClientOrigin(origin)),
     credentials: true,
   }),
 );

@@ -90,6 +90,70 @@ test("login sets an HTTP-only cookie and /me returns only safe user fields", asy
   assert.equal("passwordHash" in meResponse.body.user, false);
 });
 
+test("configured cross-site frontend can establish and use a secure session", async () => {
+  const frontendOrigin = "https://dilshan-jewelers-6fnp-one.vercel.app";
+  const environment = {
+    CLIENT_URL: process.env.CLIENT_URL,
+    NODE_ENV: process.env.NODE_ENV,
+    AUTH_COOKIE_SAME_SITE: process.env.AUTH_COOKIE_SAME_SITE,
+  };
+  process.env.CLIENT_URL = `${frontendOrigin}/`;
+  process.env.NODE_ENV = "production";
+  process.env.AUTH_COOKIE_SAME_SITE = "none";
+  user.verifyPassword.resolves(true);
+
+  try {
+    const preflight = await request(app)
+      .options("/api/auth/login")
+      .set("Origin", frontendOrigin)
+      .set("Access-Control-Request-Method", "POST")
+      .set("Access-Control-Request-Headers", "content-type");
+
+    assert.equal(preflight.status, 204);
+    assert.equal(
+      preflight.headers["access-control-allow-origin"],
+      frontendOrigin,
+    );
+    assert.equal(
+      preflight.headers["access-control-allow-credentials"],
+      "true",
+    );
+
+    const loginResponse = await request(app)
+      .post("/api/auth/login")
+      .set("Origin", frontendOrigin)
+      .set("Sec-Fetch-Site", "cross-site")
+      .send({
+        email: user.email,
+        password: randomBytes(24).toString("base64url"),
+      });
+
+    assert.equal(loginResponse.status, 200);
+    const sessionCookie = loginResponse.headers["set-cookie"][0];
+    assert.match(sessionCookie, /HttpOnly/i);
+    assert.match(sessionCookie, /Secure/i);
+    assert.match(sessionCookie, /SameSite=None/i);
+    assert.doesNotMatch(sessionCookie, /Domain=/i);
+
+    const meResponse = await request(app)
+      .get("/api/auth/me")
+      .set("Origin", frontendOrigin)
+      .set("Sec-Fetch-Site", "cross-site")
+      .set("Cookie", sessionCookie.split(";")[0]);
+
+    assert.equal(meResponse.status, 200);
+    assert.equal(meResponse.body.user.email, user.email);
+  } finally {
+    for (const [key, value] of Object.entries(environment)) {
+      if (value === undefined) {
+        delete process.env[key];
+      } else {
+        process.env[key] = value;
+      }
+    }
+  }
+});
+
 test("login uses seed email normalization and the User model password verifier", async () => {
   const seededEmail = "first.last+tag@gmail.com";
   const password = randomBytes(24).toString("base64url");
@@ -163,6 +227,20 @@ test("authentication endpoints reject an untrusted browser origin", async () => 
     .post("/api/auth/login")
     .set("Origin", "https://untrusted.example")
     .send({ email: user.email, password: randomBytes(24).toString("base64url") });
+
+  assert.equal(response.status, 403);
+  assert.equal(response.body.status, "error");
+  assert.equal(User.findOne.called, false);
+});
+
+test("cross-site authentication writes without an Origin header are rejected", async () => {
+  const response = await request(app)
+    .post("/api/auth/login")
+    .set("Sec-Fetch-Site", "cross-site")
+    .send({
+      email: user.email,
+      password: randomBytes(24).toString("base64url"),
+    });
 
   assert.equal(response.status, 403);
   assert.equal(response.body.status, "error");
