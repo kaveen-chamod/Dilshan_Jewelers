@@ -12,7 +12,7 @@ const getOrCreateLoanSettings = async () => {
           defaultInterestRateBps: INITIAL_DEFAULT_INTEREST_RATE_BPS,
         },
       },
-      { new: true, upsert: true, runValidators: true },
+      { returnDocument: "after", upsert: true, runValidators: true },
     );
   } catch (error) {
     if (error?.code !== 11000) {
@@ -32,7 +32,7 @@ const updateDefaultInterestRate = async (defaultInterestRateBps) => {
   return LoanSettings.findOneAndUpdate(
     { _id: SETTINGS_ID },
     { $set: { defaultInterestRateBps } },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   );
 };
 

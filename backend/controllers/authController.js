@@ -189,7 +189,7 @@ const resetPassword = async (req, res) => {
       },
       $inc: { tokenVersion: 1 },
     },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   );
 
   if (!user) {

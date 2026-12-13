@@ -404,6 +404,8 @@ test("reset-password atomically consumes a one-time token", async () => {
     User.findOneAndUpdate.firstCall.args[1].$unset.resetPasswordTokenHash,
     "",
   );
+  assert.equal(User.findOneAndUpdate.firstCall.args[2].returnDocument, "after");
+  assert.equal("new" in User.findOneAndUpdate.firstCall.args[2], false);
 
   const replay = await request(app)
     .post("/api/auth/reset-password")
@@ -458,4 +460,30 @@ test("authentication rate limiter returns the standard API error shape", async (
   assert.equal(second.status, 429);
   assert.equal(second.body.status, "error");
   assert.equal(typeof second.body.message, "string");
+});
+
+test("Render proxy trust is one hop and rate limits by the forwarded client IP", async () => {
+  assert.equal(app.get("trust proxy"), 1);
+
+  const proxyAwareApp = express();
+  proxyAwareApp.set("trust proxy", app.get("trust proxy"));
+  proxyAwareApp.post("/limited", createAuthRateLimit(1), (req, res) =>
+    res.json({ ip: req.ip }),
+  );
+
+  const first = await request(proxyAwareApp)
+    .post("/limited")
+    .set("X-Forwarded-For", "198.51.100.99, 203.0.113.10");
+  const repeatedClient = await request(proxyAwareApp)
+    .post("/limited")
+    .set("X-Forwarded-For", "192.0.2.55, 203.0.113.10");
+  const differentClient = await request(proxyAwareApp)
+    .post("/limited")
+    .set("X-Forwarded-For", "198.51.100.99, 203.0.113.11");
+
+  assert.equal(first.status, 200);
+  assert.equal(first.body.ip, "203.0.113.10");
+  assert.equal(repeatedClient.status, 429);
+  assert.equal(differentClient.status, 200);
+  assert.equal(differentClient.body.ip, "203.0.113.11");
 });

@@ -176,7 +176,7 @@ const updateCollector = withErrors(async (req, res) => {
   const user = await User.findOneAndUpdate(
     { _id: req.params.id, role: "collector" },
     { $set: update },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   ).select(COLLECTOR_FIELDS);
   if (!user) throw new ApiError(404, "Collector not found.");
   res.status(200).json({ status: "ok", collector: serializeCollector(user) });
@@ -189,7 +189,7 @@ const updateCollectorStatus = withErrors(async (req, res) => {
   const user = await User.findOneAndUpdate(
     { _id: req.params.id, role: "collector" },
     update,
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   ).select(COLLECTOR_FIELDS);
   if (!user) throw new ApiError(404, "Collector not found.");
   res.status(200).json({ status: "ok", collector: serializeCollector(user) });
@@ -220,7 +220,7 @@ const updateCollectorCustomers = withErrors(async (req, res) => {
           isActive: true,
         },
         { $set: { updatedAt: new Date() } },
-        { new: true, session },
+        { returnDocument: "after", session },
       ).select("_id");
       if (!collector) {
         throw new ApiError(409, "An active collector is required for assignments.");

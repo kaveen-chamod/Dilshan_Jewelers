@@ -177,7 +177,7 @@ const decideLoan = (status) =>
                 updatedBy: req.user._id,
               },
             },
-            { new: true, runValidators: true, session },
+            { returnDocument: "after", runValidators: true, session },
           ).populate("customer", CUSTOMER_FIELDS);
 
           if (!loan) {
@@ -245,7 +245,7 @@ const decideLoan = (status) =>
           updatedBy: req.user._id,
         },
       },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     ).populate("customer", CUSTOMER_FIELDS);
 
     if (!loan) {

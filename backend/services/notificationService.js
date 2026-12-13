@@ -20,7 +20,7 @@ const enqueueLoanApproval = async (loan, session) => {
         status: "PENDING",
       },
     },
-    { upsert: true, new: true, setDefaultsOnInsert: true, session },
+    { upsert: true, returnDocument: "after", setDefaultsOnInsert: true, session },
   );
 };
 
@@ -37,7 +37,7 @@ const enqueuePayment = async (payment, session) => {
         status: "PENDING",
       },
     },
-    { upsert: true, new: true, setDefaultsOnInsert: true, session },
+    { upsert: true, returnDocument: "after", setDefaultsOnInsert: true, session },
   );
   return notification;
 };
@@ -147,7 +147,7 @@ const dispatchNotification = async (id) => {
       },
       $inc: { attempts: 1 },
     },
-    { new: true },
+    { returnDocument: "after" },
   );
 
   if (!notification) {
@@ -189,7 +189,7 @@ const dispatchNotification = async (id) => {
           lastFailureReason: null,
         },
       },
-      { new: true },
+      { returnDocument: "after" },
     );
   } catch (error) {
     const failed = await NotificationOutbox.findOneAndUpdate(
@@ -201,7 +201,7 @@ const dispatchNotification = async (id) => {
           lastFailureReason: safeFailureReason(error),
         },
       },
-      { new: true },
+      { returnDocument: "after" },
     );
     return failed || NotificationOutbox.findById(notification._id);
   }

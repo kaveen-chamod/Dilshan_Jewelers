@@ -178,7 +178,7 @@ const updateCustomer = withCustomerErrors(async (req, res) => {
   }
 
   const customer = await Customer.findByIdAndUpdate(req.params.id, update, {
-    new: true,
+    returnDocument: "after",
     runValidators: true,
   }).select(CUSTOMER_FIELDS);
 

@@ -6,7 +6,11 @@ const SETTINGS_ID = "shop";
 
 const getOrCreateShopSettings = async ({ session } = {}) => {
   try {
-    const options = { new: true, upsert: true, runValidators: true };
+    const options = {
+      returnDocument: "after",
+      upsert: true,
+      runValidators: true,
+    };
     if (session) {
       options.session = session;
     }
@@ -47,7 +51,7 @@ const updateWorkingDays = async (workingDays, timezone, updatedBy) => {
   return ShopSettings.findOneAndUpdate(
     { _id: SETTINGS_ID },
     { $set: set },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   );
 };
 
@@ -56,7 +60,7 @@ const updateBusinessDetails = async (details, updatedBy) => {
   return ShopSettings.findOneAndUpdate(
     { _id: SETTINGS_ID },
     { $set: { ...details, updatedBy } },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   );
 };
 
@@ -68,7 +72,7 @@ const addHoliday = async (holiday, updatedBy) => {
       $push: { holidays: holiday },
       $set: { updatedBy },
     },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   );
 
   if (!settings) {
@@ -110,7 +114,7 @@ const updateHoliday = async (holidayId, holiday, updatedBy) => {
       ],
     },
     update,
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   );
 
   if (settings) {
@@ -140,7 +144,7 @@ const deleteHoliday = async (holidayId, updatedBy) => {
       $pull: { holidays: { _id: holidayId } },
       $set: { updatedBy },
     },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   );
 
   if (!settings) {
